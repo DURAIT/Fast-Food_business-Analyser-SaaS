@@ -41,8 +41,10 @@ def init_engine() -> None:
 
     SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
     from app import models  # noqa: F401
+    from app.migrate import ensure_schema
 
     Base.metadata.create_all(bind=engine)
+    ensure_schema(engine)
 
 
 def ping() -> None:

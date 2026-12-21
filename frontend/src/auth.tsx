@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, getToken, setToken } from "./api";
-import type { AuthResponse, User } from "./types";
+import type { AuthResponse, LoginResult, TwoFactorChallenge, User } from "./types";
+import { isTwoFactorChallenge } from "./types";
 
 interface AuthState {
   user: User | null;
   ready: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<TwoFactorChallenge | null>;
+  completeTwoFactor: (challengeToken: string, code: string) => Promise<void>;
   register: (payload: Record<string, unknown>) => Promise<void>;
   logout: () => void;
   refresh: () => Promise<void>;
@@ -37,9 +39,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       ready,
       async login(email, password) {
-        const result = await api<AuthResponse>("/api/auth/login", {
+        const result = await api<LoginResult>("/api/auth/login", {
           method: "POST",
           body: JSON.stringify({ email, password }),
+        });
+        if (isTwoFactorChallenge(result)) return result;
+        setToken(result.access_token);
+        setUser(result.user);
+        return null;
+      },
+      async completeTwoFactor(challengeToken, code) {
+        const result = await api<AuthResponse>("/api/auth/login/2fa", {
+          method: "POST",
+          body: JSON.stringify({ challenge_token: challengeToken, code }),
         });
         setToken(result.access_token);
         setUser(result.user);

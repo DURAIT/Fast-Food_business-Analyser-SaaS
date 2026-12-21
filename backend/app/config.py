@@ -20,6 +20,14 @@ class Settings(BaseSettings):
     cors_origins: str = (
         "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080"
     )
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    smtp_use_tls: bool = True
+    # Local tests only. Never enable this on the VPS.
+    auth_dev_expose_otp: bool = False
 
     @property
     def cors_origin_list(self) -> list[str]:

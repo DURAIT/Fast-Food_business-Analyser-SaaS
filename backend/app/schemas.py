@@ -21,6 +21,45 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1, max_length=72)
 
 
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=72)
+    new_password: str = Field(min_length=8, max_length=72)
+    confirm_password: str = Field(min_length=8, max_length=72)
+
+
+class ForgotPasswordIn(BaseModel):
+    email: str = Field(pattern=_EMAIL, max_length=255)
+
+
+class ResetPasswordIn(BaseModel):
+    email: str = Field(pattern=_EMAIL, max_length=255)
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    new_password: str = Field(min_length=8, max_length=72)
+    confirm_password: str = Field(min_length=8, max_length=72)
+
+
+class TwoFactorVerifyIn(BaseModel):
+    challenge_token: str = Field(min_length=16, max_length=200)
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+class TwoFactorResendIn(BaseModel):
+    challenge_token: str = Field(min_length=16, max_length=200)
+
+
+class RecoveryEmailIn(BaseModel):
+    recovery_email: str = Field(pattern=_EMAIL, max_length=255)
+
+
+class OtpCodeIn(BaseModel):
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+class DisableTwoFactorIn(BaseModel):
+    current_password: str | None = Field(default=None, max_length=72)
+    code: str | None = Field(default=None, min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
 class ShopPatch(BaseModel):
     name: str | None = Field(default=None, max_length=200)
     address: str | None = Field(default=None, max_length=400)

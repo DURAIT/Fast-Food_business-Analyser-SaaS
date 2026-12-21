@@ -23,6 +23,9 @@ export interface User {
   email: string;
   full_name: string;
   role: string;
+  recovery_email?: string;
+  recovery_email_verified?: boolean;
+  two_factor_enabled?: boolean;
   shop: Shop;
 }
 
@@ -30,6 +33,31 @@ export interface AuthResponse {
   access_token: string;
   token_type: string;
   user: User;
+}
+
+export interface TwoFactorChallenge {
+  requires_2fa: true;
+  challenge_token: string;
+  destination_masked: string;
+  expires_in_seconds: number;
+  resend_after_seconds: number;
+  dev_otp?: string;
+}
+
+export type LoginResult = AuthResponse | TwoFactorChallenge;
+
+export function isTwoFactorChallenge(result: LoginResult): result is TwoFactorChallenge {
+  return "requires_2fa" in result && result.requires_2fa === true;
+}
+
+export interface SecurityStatus {
+  email: string;
+  recovery_email: string;
+  recovery_email_verified: boolean;
+  suggested_recovery_email: string;
+  two_factor_enabled: boolean;
+  two_factor_destination_masked: string;
+  smtp_configured: boolean;
 }
 
 export interface TopDish {

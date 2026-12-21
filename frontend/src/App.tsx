@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth";
 import Layout from "./components/Layout";
+import Account from "./pages/Account";
 import Advisor from "./pages/Advisor";
 import Dashboard from "./pages/Dashboard";
 import Locality from "./pages/Locality";
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/menu" element={<MenuPage />} />
         <Route path="/locality" element={<Locality />} />
         <Route path="/advisor" element={<Advisor />} />
+        <Route path="/account" element={<Account />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
