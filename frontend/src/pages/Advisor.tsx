@@ -32,7 +32,7 @@ export default function Advisor() {
   const rows = recs.data?.recommendations || [];
 
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeader
         eyebrow="Advisor"
         title="What to do next"
@@ -66,7 +66,7 @@ export default function Advisor() {
                 <button
                   key={status.id}
                   onClick={() => setStatus(row.id, status.id)}
-                  className={`min-h-10 rounded-full px-3 text-sm font-semibold ${row.status === status.id ? "bg-ink text-white" : "bg-stone-100 text-stone-600"}`}
+                  className={`min-h-11 rounded-full px-4 text-sm font-semibold ${row.status === status.id ? "bg-ink text-white" : "bg-stone-100 text-stone-600"}`}
                 >
                   {status.label}
                 </button>
@@ -84,7 +84,7 @@ export default function Advisor() {
 function Growth({ kit }: { kit: GrowthKit }) {
   return (
     <div className="mt-6">
-      <h2 className="font-display text-3xl">WhatsApp growth kit</h2>
+      <h2 className="break-words font-display text-3xl">WhatsApp growth kit</h2>
       <p className="mt-1 max-w-2xl text-sm text-stone-600">
         {kit.review_count ?? 0} Google reviews
         {kit.competitor_review_counts.length ? ` against ${kit.competitor_review_counts.slice(0, 3).join(", ")} at nearby shops` : ""}.

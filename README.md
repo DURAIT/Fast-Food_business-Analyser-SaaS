@@ -22,6 +22,21 @@ Demo sign-in:
 
 New shops can register. Tick “starter menu” to begin with Chicken Fried Rice, Egg Fried Rice, and Chicken-65 at sample prices.
 
+## Install on Android (PWA)
+
+SpiceBooks is an installable app. The owner of **Salt & pepper fastfood** can put it on the home screen and run the counter from the phone, with no laptop.
+
+1. On the Android phone, open **Chrome**. A link opened inside WhatsApp does not offer the install button.
+2. Go to `https://spicebooks.srv2067534.hstgr.cloud/`.
+3. Tap **Install app** on the SpiceBooks banner. If the banner was dismissed, tap the Chrome menu (⋮) and choose **Install app** or **Add to Home screen**.
+4. Confirm. A SpiceBooks icon appears on the home screen.
+5. Open SpiceBooks from that icon. It runs full screen, without the Chrome address bar.
+6. Sign in. Use the bottom tabs — Today, Sales, Stock, Menu, Area, Grow — with one thumb. On Sales, the **+** and **−** buttons change the plate count. On Stock, log the purchase bill. On Menu, the what-if slider is sized for a finger. WhatsApp summary buttons are on Today and Grow.
+7. If the shop has no signal, SpiceBooks still opens and shows an offline note. Saving sales or stock needs the network, so the books are never a stale copy on the phone.
+8. After a new version is deployed on the VPS, close SpiceBooks and open it again. The service worker is served with `Cache-Control: no-cache`, so the phone picks up the update.
+
+The same site still works in a desktop browser. The sidebar layout is unchanged.
+
 ## Verified shop profile
 
 These fields are the listing, not the sample books:
@@ -41,7 +56,9 @@ Competitor **price** rows are sample benchmarks. Demand scores are planning esti
 ## Architecture
 
 ```text
-Browser (React + Vite + TypeScript + Tailwind + Recharts)
+Phone or desktop browser (React + Vite + TypeScript + Tailwind + Recharts)
+        |  installable PWA: manifest, home-screen icons, service worker
+        |  app shell is cached; /api is always fetched live
         |
         |  /api  (Vite proxy in dev, Nginx in Docker)
         v
@@ -176,7 +193,8 @@ docker compose up --build -d
 - Postgres 16 stores the books in the `pgdata` volume.
 - The API waits until Postgres accepts connections, creates tables, and seeds when `SEED_ON_STARTUP=true`.
 - Nginx serves the built UI and proxies `/api` to the API. Nothing else is published.
-- Open `http://<server>:8080` (or `APP_PORT`).
+- Nginx serves `manifest.webmanifest` as `application/manifest+json` and `sw.js` as JavaScript with `Cache-Control: no-cache`, so an installed phone checks for a new service worker after each redeploy. Hashed files under `/assets/` are cached.
+- Open `http://<server>:8080` (or `APP_PORT`). The Android install steps above use the live HTTPS site.
 
 `docker compose logs -f backend` shows the seed. To stop: `docker compose down`. Add `-v` only if you mean to delete the database volume.
 
@@ -218,7 +236,9 @@ backend/app/data/market.py     verified profile, competitors, recipes, benchmark
 backend/app/seed.py            30-day sample books
 backend/tests/                 pytest
 frontend/src/pages/            Today, Sales, Stock, Menu, Area, Grow
-frontend/nginx.conf            Docker static host + /api proxy
+frontend/src/components/PwaChrome.tsx  install banner and offline note
+frontend/public/icons/         home-screen icons, including maskable
+frontend/nginx.conf            Docker static host, PWA headers, /api proxy
 docker-compose.yml
 .env.example
 ```

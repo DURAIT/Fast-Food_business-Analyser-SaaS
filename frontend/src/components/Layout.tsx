@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth";
+import { InstallPrompt, OfflineBanner } from "./PwaChrome";
 
 const LINKS = [
   { to: "/", label: "Today", icon: "⌂" },
@@ -43,27 +44,33 @@ export default function Layout() {
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line/80 bg-paper/90 px-4 py-3 backdrop-blur md:hidden">
-          <div>
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line/80 bg-paper/90 px-4 py-2 backdrop-blur md:hidden" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
+          <div className="min-w-0">
             <p className="font-display text-lg leading-none">SpiceBooks</p>
             <p className="max-w-[200px] truncate text-xs text-stone-500">{shop?.name}</p>
           </div>
-          <button onClick={logout} className="text-xs font-semibold text-chili">
+          <button onClick={logout} className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-chili">
             Sign out
           </button>
         </header>
-        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 md:px-8 md:pb-10 md:pt-8">
+        <OfflineBanner />
+        <InstallPrompt />
+        <main className="mx-auto w-full max-w-6xl px-4 pb-[calc(6.75rem+env(safe-area-inset-bottom))] pt-4 md:px-8 md:pb-10 md:pt-8">
           <Outlet />
         </main>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-line bg-white/95 px-1 py-1 backdrop-blur md:hidden">
+      <nav
+        aria-label="Shop sections"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-white/95 px-1 pt-1 backdrop-blur md:hidden"
+        style={{ paddingBottom: "max(0.35rem, env(safe-area-inset-bottom))" }}
+      >
         {LINKS.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}
             end={link.to === "/"}
             className={({ isActive }) =>
-              `flex flex-col items-center rounded-xl py-1 text-[11px] font-semibold ${isActive ? "text-saffron" : "text-stone-500"}`
+              `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-[11px] font-semibold ${isActive ? "bg-orange-50 text-saffron" : "text-stone-500"}`
             }
           >
             <span className="text-base leading-none">{link.icon}</span>

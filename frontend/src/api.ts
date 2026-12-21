@@ -32,7 +32,15 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const token = getToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  const response = await fetch(path, { ...options, headers });
+  let response: Response;
+  try {
+    response = await fetch(path, { ...options, headers });
+  } catch {
+    throw new ApiError(
+      0,
+      navigator.onLine ? "Could not reach the books" : "You’re offline. Connect to update the books.",
+    );
+  }
   if (response.status === 401 && !path.includes("/api/auth/login") && !path.includes("/api/auth/register")) {
     setToken(null);
     if (!window.location.pathname.startsWith("/login")) window.location.assign("/login");
