@@ -5,6 +5,10 @@ os.environ.setdefault("SEED_ON_STARTUP", "false")
 os.environ.setdefault("JWT_SECRET", "test-secret")
 os.environ.setdefault("OPENAI_API_KEY", "")
 os.environ.setdefault("DATABASE_URL", "sqlite:///./pytest-placeholder.db")
+os.environ.setdefault("AUTH_DEV_EXPOSE_OTP", "true")
+os.environ.setdefault("SMTP_HOST", "")
+os.environ.setdefault("SMTP_USER", "")
+os.environ.setdefault("SMTP_PASSWORD", "")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,6 +21,10 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("SEED_ON_STARTUP", "false")
     monkeypatch.setenv("JWT_SECRET", "test-secret")
     monkeypatch.setenv("OPENAI_API_KEY", "")
+    monkeypatch.setenv("AUTH_DEV_EXPOSE_OTP", "true")
+    monkeypatch.setenv("SMTP_HOST", "")
+    monkeypatch.setenv("SMTP_USER", "")
+    monkeypatch.setenv("SMTP_PASSWORD", "")
     from app.config import get_settings
 
     get_settings.cache_clear()

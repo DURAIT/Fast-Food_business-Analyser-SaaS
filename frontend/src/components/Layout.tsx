@@ -11,6 +11,8 @@ const LINKS = [
   { to: "/advisor", label: "Grow", icon: "↑" },
 ];
 
+const ACCOUNT_LINK = { to: "/account", label: "Account", icon: "☺" };
+
 export default function Layout() {
   const { user, logout } = useAuth();
   const shop = user?.shop;
@@ -33,6 +35,14 @@ export default function Layout() {
                 {link.label}
               </NavLink>
             ))}
+            <NavLink
+              to={ACCOUNT_LINK.to}
+              className={({ isActive }) =>
+                `rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? "bg-saffron text-white" : "text-stone-300 hover:bg-white/10"}`
+              }
+            >
+              Account & Security
+            </NavLink>
           </nav>
         </div>
         <div className="px-3">
@@ -49,9 +59,19 @@ export default function Layout() {
             <p className="font-display text-lg leading-none">SpiceBooks</p>
             <p className="max-w-[200px] truncate text-xs text-stone-500">{shop?.name}</p>
           </div>
-          <button onClick={logout} className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-chili">
-            Sign out
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <NavLink
+              to="/account"
+              className={({ isActive }) =>
+                `inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold ${isActive ? "bg-orange-50 text-saffron" : "text-ink"}`
+              }
+            >
+              Account
+            </NavLink>
+            <button onClick={logout} className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-chili">
+              Sign out
+            </button>
+          </div>
         </header>
         <OfflineBanner />
         <InstallPrompt />

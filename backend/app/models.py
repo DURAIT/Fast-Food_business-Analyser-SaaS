@@ -58,8 +58,32 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(200), default="")
     role: Mapped[str] = mapped_column(String(32), default="owner")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    recovery_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    recovery_email_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    two_factor_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
 
     shop: Mapped[Shop] = relationship(back_populates="users")
+    otps: Mapped[list["AuthOtp"]] = relationship(back_populates="user")
+
+
+class AuthOtp(Base):
+    """Hashed, single-use email codes for password reset and Gmail 2FA."""
+
+    __tablename__ = "auth_otps"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    purpose: Mapped[str] = mapped_column(String(40), index=True)
+    destination_email: Mapped[str] = mapped_column(String(255), default="")
+    code_hash: Mapped[str] = mapped_column(String(160))
+    challenge_token_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    pending_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    user: Mapped[User] = relationship(back_populates="otps")
 
 
 class Ingredient(Base):

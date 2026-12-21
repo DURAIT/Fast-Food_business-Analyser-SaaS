@@ -168,6 +168,8 @@ def _owner(shop: Shop, email: str, password: str, full_name: str) -> User:
         password_hash=hash_password(password),
         full_name=full_name,
         role="owner",
+        two_factor_enabled=False,
+        recovery_email_verified=False,
     )
 
 

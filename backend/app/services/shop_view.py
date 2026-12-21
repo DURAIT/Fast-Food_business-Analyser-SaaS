@@ -29,6 +29,9 @@ def user_payload(user: User) -> dict:
         "email": user.email,
         "full_name": user.full_name,
         "role": user.role,
+        "recovery_email": user.recovery_email or "",
+        "recovery_email_verified": bool(getattr(user, "recovery_email_verified", False)),
+        "two_factor_enabled": bool(getattr(user, "two_factor_enabled", False)),
         "shop": shop_payload(user.shop),
     }
 

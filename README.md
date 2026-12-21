@@ -12,6 +12,7 @@ The product is meant to be used at the counter: today’s turnover, what the raw
 - **Menu.** Per-plate prep cost, selling price, profit, and food margin. A what-if tool tries a chicken price hike or a new board price against the last 30 days of plates.
 - **Area.** The Salem listing, six nearby Google Maps competitors, sample price comparisons, and a non-veg demand checklist marked as benchmarks.
 - **Grow.** Prioritised recommendations with a rupee estimate and a status (To do / Doing / Done), plus a WhatsApp order link, menu broadcast, and Google review request.
+- **Account & Security.** Change the password, verify a recovery Gmail address, and turn Gmail email 2FA on or off. The two demo shops start with 2FA off.
 
 Demo sign-in:
 
@@ -21,6 +22,8 @@ Demo sign-in:
 | Coastal Bites | `owner@coastalbites.example` | `CoastalBites123` | Invented second tenant. Not a real listing. |
 
 New shops can register. Tick “starter menu” to begin with Chicken Fried Rice, Egg Fried Rice, and Chicken-65 at sample prices.
+
+Forgot password is on the sign-in screen. SpiceBooks emails a 6-digit code through Gmail SMTP. Codes are stored hashed, expire in 12 minutes, work once, and lock after 5 wrong tries.
 
 ## Install on Android (PWA)
 
@@ -64,7 +67,8 @@ Phone or desktop browser (React + Vite + TypeScript + Tailwind + Recharts)
         v
 FastAPI  —— SQLAlchemy —— PostgreSQL   (or SQLite for local dev and tests)
    |
-   +-- JWT (HS256) on every route except register, login, and health
+   +-- JWT (HS256) on every route except register, login, 2FA, password reset, and health
+   +-- optional Gmail SMTP for password-reset and 2FA codes
    +-- shop_id comes from the user row behind the token, never from the client
    +-- optional OpenAI note if OPENAI_API_KEY is set; the rule engine does not need it
 ```
@@ -90,12 +94,13 @@ Rent is whatever daily share you type (monthly rent ÷ days you open). The sampl
 
 ## Database schema
 
-SQLite and PostgreSQL share one SQLAlchemy model (`backend/app/models.py`). Tables are created on startup. There is no separate migration history; the schema below is the contract.
+SQLite and PostgreSQL share one SQLAlchemy model (`backend/app/models.py`). Tables are created on startup. Existing Postgres volumes are upgraded in place: missing user columns are added with `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, and `auth_otps` is created if needed. Redeploying onto `spicebooks_pgdata` keeps the current books.
 
 | Table | Tenant | Purpose |
 | --- | --- | --- |
 | `shops` | — | Name, address, map pin, rating, review count, WhatsApp, hours, `profile_source`, `books_are_sample`, `market_key` |
-| `users` | `shop_id` | Email (unique), bcrypt password hash, role |
+| `users` | `shop_id` | Email (unique), bcrypt password hash, role, optional verified recovery Gmail, `two_factor_enabled` (default off) |
+| `auth_otps` | via `user_id` | Hashed 6-digit codes for password reset, 2FA login, 2FA setup, and Gmail verification. Single-use, 12-minute expiry, max 5 attempts |
 | `ingredients` | `shop_id` | Name unique per shop, category, unit, opening stock, reorder level, average cost, latest cost, current stock |
 | `purchases` | `shop_id` | Quantity and unit cost in the ingredient’s unit, total, supplier, `cash` or `upi`, date |
 | `menu_items` | `shop_id` | Name unique per shop, selling price, `is_sample_price`, active flag |
@@ -108,12 +113,22 @@ SQLite and PostgreSQL share one SQLAlchemy model (`backend/app/models.py`). Tabl
 
 ## API
 
-All JSON routes live under `/api`. Send `Authorization: Bearer <token>` except for register, login, and health. Interactive docs: `http://127.0.0.1:8000/docs`.
+All JSON routes live under `/api`. Send `Authorization: Bearer <token>` except for register, login, 2FA login, forgot/reset password, and health. Interactive docs: `http://127.0.0.1:8000/docs`.
 
 | Method | Path | What it does |
 | --- | --- | --- |
 | POST | `/api/auth/register` | Create a shop and owner. `starter_menu: true` copies the three sample plates |
-| POST | `/api/auth/login` | Returns a JWT (7 days by default) |
+| POST | `/api/auth/login` | Returns a JWT (7 days by default). If 2FA is on, returns `requires_2fa` and a short-lived `challenge_token` instead |
+| POST | `/api/auth/login/2fa` | Exchange the challenge token and 6-digit Gmail code for a JWT |
+| POST | `/api/auth/login/2fa/resend` | Send a fresh 2FA code after the cooldown |
+| POST | `/api/auth/password/forgot` | Email a reset code. The reply does not say whether the account exists |
+| POST | `/api/auth/password/reset` | `{ email, code, new_password, confirm_password }` |
+| POST | `/api/auth/password/change` | Signed-in password change. Needs the current password |
+| GET | `/api/auth/security` | Recovery Gmail and 2FA status |
+| POST | `/api/auth/security/recovery-email` | Send a code to a Gmail address |
+| POST | `/api/auth/security/recovery-email/verify` | Confirm that Gmail address |
+| POST | `/api/auth/security/2fa/enable` | Send a setup code. 2FA turns on only after `/enable/confirm` |
+| POST | `/api/auth/security/2fa/disable` | Turn 2FA off with the current password or a fresh code |
 | GET | `/api/auth/me` | Current user and shop |
 | GET, PATCH | `/api/shop` | Read or update name, address, city, hours, WhatsApp, Maps link |
 | GET | `/api/dashboard?as_of=YYYY-MM-DD` | KPIs, 30-day series, monthly bars, dish margins, low stock, WhatsApp text |
@@ -198,6 +213,26 @@ docker compose up --build -d
 
 `docker compose logs -f backend` shows the seed. To stop: `docker compose down`. Add `-v` only if you mean to delete the database volume.
 
+### Gmail SMTP App Password
+
+Password reset and 2FA need a Gmail account that can send mail.
+
+1. Sign in to the Gmail account that will send SpiceBooks mail.
+2. Open [Google Account security](https://myaccount.google.com/security) and turn on **2-Step Verification**.
+3. Open [App passwords](https://myaccount.google.com/apppasswords).
+4. Create an app password named `SpiceBooks`. Google shows 16 letters, often in four groups.
+5. Copy `.env.example` to `.env` and set:
+   - `SMTP_HOST=smtp.gmail.com`
+   - `SMTP_PORT=587` (STARTTLS) or `465` (SSL)
+   - `SMTP_USER` to the full Gmail address
+   - `SMTP_PASSWORD` to the 16-letter App Password with spaces removed
+   - `SMTP_FROM` to `SpiceBooks <that-gmail-address>`
+   - `SMTP_USE_TLS=true` for port 587. For port 465, SSL is used automatically.
+6. Leave `AUTH_DEV_EXPOSE_OTP=false` on the VPS. Set it to `true` only on a local machine when you need the API to echo OTP codes for testing.
+7. Restart Compose: `docker compose up --build -d`.
+
+If SMTP is empty, sign-in still works. Forgot password and 2FA return a clear error instead of crashing. Demo shops keep 2FA off, so `owner@saltandpepper.example` and `owner@coastalbites.example` still sign in with email and password only.
+
 For a laptop that already has Python, you do not need Docker. SQLite is the supported local database. Production on a VPS should use the Compose Postgres URL, not a SQLite file inside the container, because that file disappears when the container is recreated.
 
 ## Sample month
@@ -211,6 +246,7 @@ Running the seed twice does not duplicate the shops.
 `backend/tests` covers:
 
 - register, login, `/me`, wrong password, duplicate email, missing and expired JWT
+- change password, forgot/reset password, Gmail 2FA setup and login, hashed OTP storage, and startup against a database that does not yet have the new user columns
 - tenant isolation across ingredients, purchases (including average cost), menu, sales, dashboard totals, competitors, and recommendations
 - weighted average and latest cost, including a gram purchase of a kg ingredient, low stock, and category spend
 - prep cost, profit, food margin, and the what-if hike
@@ -235,7 +271,7 @@ backend/app/services/          costing, stock, P&L, advisor, WhatsApp text
 backend/app/data/market.py     verified profile, competitors, recipes, benchmarks
 backend/app/seed.py            30-day sample books
 backend/tests/                 pytest
-frontend/src/pages/            Today, Sales, Stock, Menu, Area, Grow
+frontend/src/pages/            Today, Sales, Stock, Menu, Area, Grow, Account
 frontend/src/components/PwaChrome.tsx  install banner and offline note
 frontend/public/icons/         home-screen icons, including maskable
 frontend/nginx.conf            Docker static host, PWA headers, /api proxy

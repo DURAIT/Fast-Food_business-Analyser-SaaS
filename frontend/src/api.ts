@@ -41,7 +41,12 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       navigator.onLine ? "Could not reach the books" : "You’re offline. Connect to update the books.",
     );
   }
-  if (response.status === 401 && !path.includes("/api/auth/login") && !path.includes("/api/auth/register")) {
+  const publicAuth =
+    path.includes("/api/auth/login") ||
+    path.includes("/api/auth/register") ||
+    path.includes("/api/auth/password/forgot") ||
+    path.includes("/api/auth/password/reset");
+  if (response.status === 401 && !publicAuth) {
     setToken(null);
     if (!window.location.pathname.startsWith("/login")) window.location.assign("/login");
     throw new ApiError(401, "Please sign in again");
