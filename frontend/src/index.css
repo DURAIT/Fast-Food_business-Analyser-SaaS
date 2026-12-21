@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 10% -10%, rgba(224, 122, 47, 0.18), transparent 60%),
+    #f3ecdf;
+  color: #1f1a17;
+  font-family: Outfit, "Segoe UI", sans-serif;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+::selection {
+  background: #f3c9a4;
+}
