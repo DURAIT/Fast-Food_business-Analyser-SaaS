@@ -59,7 +59,7 @@ export default function Materials() {
   if (ingredients.loading || summary.loading) return <Spinner />;
 
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeader
         eyebrow="Store room"
         title="Raw materials"
@@ -137,7 +137,7 @@ export default function Materials() {
             </div>
             <div className="sm:col-span-2">
               <ErrorNote>{error}</ErrorNote>
-              <Button type="submit" disabled={busy} className="mt-2">
+              <Button type="submit" disabled={busy} className="mt-2 w-full sm:w-auto">
                 {busy ? "Saving…" : "Add to the ledger"}
               </Button>
             </div>
@@ -180,7 +180,7 @@ export default function Materials() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-semibold">{inr(purchase.total_cost)}</span>
-                <button className="text-xs font-semibold text-chili" onClick={() => remove(purchase.id)}>
+                <button className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-chili" onClick={() => remove(purchase.id)}>
                   Delete
                 </button>
               </div>

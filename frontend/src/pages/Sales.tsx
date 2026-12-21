@@ -126,13 +126,13 @@ export default function Sales() {
   if (menu.loading || day.loading) return <Spinner />;
 
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeader
         eyebrow="Counter"
         title="Daily sales"
         subtitle="Plates by dish and channel. Saving recalculates prep cost from your current average purchase prices and updates stock."
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button tone="quiet" onClick={copyYesterday}>
               Start from yesterday
             </Button>
@@ -142,30 +142,30 @@ export default function Sales() {
           </div>
         }
       />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <Button tone="quiet" onClick={() => setDate(shiftISO(date, -1))}>
           Previous
+        </Button>
+        <Button tone="quiet" onClick={() => setDate(shiftISO(date, 1))}>
+          Next
         </Button>
         <input
           type="date"
           value={date}
           onChange={(event) => setDate(event.target.value)}
-          className="min-h-11 rounded-xl border border-line bg-white px-3"
+          className="col-span-2 min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base sm:w-auto"
         />
-        <Button tone="quiet" onClick={() => setDate(shiftISO(date, 1))}>
-          Next
-        </Button>
         <Button tone="ink" onClick={() => setDate(todayISO())}>
           Today
         </Button>
-        <span className="text-sm text-stone-500">{formatDay(date)}</span>
+        <span className="col-span-2 text-sm text-stone-500 sm:col-auto">{formatDay(date)}</span>
       </div>
       {note && <Banner>{note}</Banner>}
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Mini label="Turnover" value={inr(preview.turnover)} />
         <Mini label="Prep cost" value={inr(preview.prep)} />
         <Mini label="Operating" value={inr(preview.opex)} />
-        <Mini label="Net" value={`${inr(preview.net)} · ${pct(preview.margin)}`} />
+        <Mini label="Net" value={inr(preview.net)} hint={pct(preview.margin)} />
       </div>
       <div className="space-y-3">
         {active.map((item) => (
@@ -183,19 +183,21 @@ export default function Sales() {
                   <p className="px-1 text-xs font-semibold uppercase tracking-wide text-stone-500">{channel.label}</p>
                   <div className="mt-1 flex items-center gap-2">
                     <button
-                      className="h-11 w-11 rounded-xl bg-white text-xl font-semibold"
+                      className="h-12 w-12 shrink-0 touch-manipulation rounded-xl bg-white text-xl font-semibold"
+                      aria-label={`Remove one ${channel.label} plate of ${item.name}`}
                       onClick={() => setPlate(item.id, channel.id, (plates[item.id]?.[channel.id] || 0) - 1)}
                     >
                       −
                     </button>
                     <input
                       inputMode="numeric"
-                      className="h-11 w-full rounded-xl border border-line text-center text-lg font-semibold"
+                      className="h-12 w-full min-w-0 rounded-xl border border-line text-center text-lg font-semibold"
                       value={plates[item.id]?.[channel.id] ?? 0}
                       onChange={(event) => setPlate(item.id, channel.id, Number(event.target.value || 0))}
                     />
                     <button
-                      className="h-11 w-11 rounded-xl bg-saffron text-xl font-semibold text-white"
+                      className="h-12 w-12 shrink-0 touch-manipulation rounded-xl bg-saffron text-xl font-semibold text-white"
+                      aria-label={`Add one ${channel.label} plate of ${item.name}`}
                       onClick={() => setPlate(item.id, channel.id, (plates[item.id]?.[channel.id] || 0) + 1)}
                     >
                       +
@@ -216,7 +218,7 @@ export default function Sales() {
               <span className="mb-1 block text-stone-500">{expense.label}</span>
               <input
                 inputMode="decimal"
-                className="min-h-11 w-full rounded-xl border border-line px-3"
+                className="min-h-11 w-full rounded-xl border border-line px-3 text-base"
                 value={expenses[expense.id] ?? 0}
                 onChange={(event) => setExpenses({ ...expenses, [expense.id]: Number(event.target.value || 0) })}
               />
@@ -224,8 +226,8 @@ export default function Sales() {
           ))}
         </div>
       </Card>
-      <div className="sticky bottom-16 z-10 mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white/95 p-3 backdrop-blur md:bottom-4">
-        <Button onClick={save} disabled={busy} className="flex-1">
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white/95 p-3 md:sticky md:bottom-4 md:z-10 md:backdrop-blur">
+        <Button onClick={save} disabled={busy} className="min-w-0 flex-1">
           {busy ? "Saving…" : `Save ${formatDay(date)} · ${preview.count} plates`}
         </Button>
         {saved && <p className="text-sm text-leaf">{saved}</p>}
@@ -239,8 +241,8 @@ export default function Sales() {
               Turnover {inr(month.data.turnover)} · net {inr(month.data.net_profit)} · pace {inr(month.data.projection_turnover)}
             </p>
           </div>
-          <div className="mt-3 max-h-72 overflow-auto">
-            <table className="w-full text-left text-sm">
+          <div className="mt-3 max-h-72 max-w-full overflow-auto">
+            <table className="w-full min-w-[18rem] text-left text-sm">
               <thead className="text-xs uppercase text-stone-500">
                 <tr>
                   <th className="py-2">Day</th>
@@ -254,14 +256,14 @@ export default function Sales() {
                   .filter((row) => row.turnover || row.operating_expenses || row.date === date)
                   .map((row) => (
                     <tr key={row.date} className="border-t border-line">
-                      <td className="py-2">
-                        <button className="font-medium" onClick={() => setDate(row.date)}>
+                      <td className="py-1">
+                        <button className="inline-flex min-h-11 items-center font-medium" onClick={() => setDate(row.date)}>
                           {formatDay(row.date)}
                         </button>
                       </td>
-                      <td>{inr(row.turnover)}</td>
-                      <td>{inr(row.prep_cost)}</td>
-                      <td>{inr(row.net_profit)}</td>
+                      <td className="whitespace-nowrap">{inr(row.turnover)}</td>
+                      <td className="whitespace-nowrap">{inr(row.prep_cost)}</td>
+                      <td className="whitespace-nowrap">{inr(row.net_profit)}</td>
                     </tr>
                   ))}
               </tbody>
@@ -273,11 +275,12 @@ export default function Sales() {
   );
 }
 
-function Mini({ label, value }: { label: string; value: string }) {
+function Mini({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-card px-3 py-2">
+    <div className="min-w-0 rounded-2xl border border-line bg-card px-3 py-2">
       <p className="text-xs uppercase tracking-wide text-stone-500">{label}</p>
-      <p className="font-display text-xl">{value}</p>
+      <p className="break-words font-display text-lg leading-tight sm:text-xl">{value}</p>
+      {hint && <p className="text-xs text-stone-500">{hint}</p>}
     </div>
   );
 }

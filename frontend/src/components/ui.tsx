@@ -15,7 +15,7 @@ export function PageHeader({
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
         {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">{eyebrow}</p>}
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h1>
+        <h1 className="break-words font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h1>
         {subtitle && <p className="mt-1 max-w-2xl text-sm text-stone-600">{subtitle}</p>}
       </div>
       {action}
@@ -30,7 +30,7 @@ export function Banner({ children, tone = "warn" }: { children: ReactNode; tone?
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl border border-line bg-card p-4 shadow-card ${className}`}>{children}</section>;
+  return <section className={`min-w-0 rounded-2xl border border-line bg-card p-4 shadow-card ${className}`}>{children}</section>;
 }
 
 export function Field({
@@ -67,7 +67,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${tones[tone]} ${className}`}
+      className={`inline-flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${tones[tone]} ${className}`}
       {...props}
     >
       {children}

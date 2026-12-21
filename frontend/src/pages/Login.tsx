@@ -2,6 +2,7 @@ import { FormEvent, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { ApiError } from "../api";
 import { useAuth } from "../auth";
+import { InstallPrompt, OfflineBanner } from "../components/PwaChrome";
 import { Button, ErrorNote, Field, inputClass } from "../components/ui";
 
 const DEMOS = [
@@ -80,19 +81,22 @@ export default function Login() {
           </div>
         </dl>
       </section>
-      <section className="flex items-center justify-center px-4 py-10">
+      <section className="flex flex-col px-0 py-0">
+        <OfflineBanner />
+        <InstallPrompt />
+        <div className="flex flex-1 items-center justify-center px-4 py-10" style={{ paddingTop: "max(2.5rem, env(safe-area-inset-top))", paddingBottom: "max(2.5rem, env(safe-area-inset-bottom))" }}>
         <div className="w-full max-w-md">
           <p className="font-display text-4xl text-ink">SpiceBooks</p>
           <p className="mt-1 text-sm text-stone-600">Daily books for your fast-food shop. Amounts in ₹.</p>
           <div className="mt-6 grid grid-cols-2 rounded-xl bg-white p-1 text-sm font-semibold">
             <button
-              className={`rounded-lg py-2 ${mode === "login" ? "bg-ink text-white" : "text-stone-500"}`}
+              className={`min-h-11 rounded-lg py-2 ${mode === "login" ? "bg-ink text-white" : "text-stone-500"}`}
               onClick={() => setMode("login")}
             >
               Sign in
             </button>
             <button
-              className={`rounded-lg py-2 ${mode === "register" ? "bg-ink text-white" : "text-stone-500"}`}
+              className={`min-h-11 rounded-lg py-2 ${mode === "register" ? "bg-ink text-white" : "text-stone-500"}`}
               onClick={() => setMode("register")}
             >
               New shop
@@ -129,8 +133,8 @@ export default function Login() {
               />
             </Field>
             {mode === "register" && (
-              <label className="flex items-start gap-2 text-sm text-stone-600">
-                <input type="checkbox" checked={starter} onChange={(e) => setStarter(e.target.checked)} className="mt-1" />
+              <label className="flex min-h-11 items-start gap-2 text-sm text-stone-600">
+                <input type="checkbox" checked={starter} onChange={(e) => setStarter(e.target.checked)} className="mt-1 h-5 w-5" />
                 Start with Chicken Fried Rice, Egg Fried Rice, and Chicken-65. Prices are samples until you edit them.
               </label>
             )}
@@ -160,6 +164,7 @@ export default function Login() {
               ))}
             </div>
           )}
+        </div>
         </div>
       </section>
     </div>

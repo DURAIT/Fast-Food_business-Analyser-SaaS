@@ -19,9 +19,10 @@ export default function Locality() {
   const shop = profile.data;
   const competitors = rivals.data?.competitors || [];
   const chart = [
-    { name: "You", reviews: shop.google_review_count ?? 0, you: true },
-    ...competitors.map((row) => ({ name: shortName(row.name), reviews: row.review_count ?? 0, you: false })),
+    { name: "You", fullName: shop.shop_name, reviews: shop.google_review_count ?? 0, you: true },
+    ...competitors.map((row) => ({ name: shortName(row.name), fullName: row.name, reviews: row.review_count ?? 0, you: false })),
   ];
+  const reviewMax = Math.max(1, ...chart.map((row) => row.reviews));
   const onMenu = demand.data.items.filter((item) => item.gap_group === "on_menu");
   const pantry = demand.data.items.filter((item) => item.gap_group === "pantry");
   const harder = demand.data.items.filter((item) => item.gap_group === "needs_more");
@@ -39,7 +40,7 @@ export default function Locality() {
   }
 
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeader
         eyebrow={shop.profile_source === "google_maps" ? "Verified Google listing" : "Locality"}
         title={shop.locality ? `${shop.locality}, ${shop.city}` : shop.city || "Your area"}
@@ -57,7 +58,7 @@ export default function Locality() {
             The rating is already strong. The missing piece is how many people have said so.
           </p>
           {shop.maps_url && (
-            <a href={shop.maps_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex font-semibold text-chili">
+            <a href={shop.maps_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center font-semibold text-chili">
               Open Google Maps
             </a>
           )}
@@ -74,7 +75,23 @@ export default function Locality() {
         </Card>
         <Card>
           <h2 className="mb-2 font-display text-xl">Review counts</h2>
-          <div className="h-72">
+          <ul className="space-y-3 md:hidden">
+            {chart.map((row) => (
+              <li key={row.fullName}>
+                <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+                  <span className="min-w-0 break-words font-medium">{row.fullName}</span>
+                  <span className="shrink-0 text-stone-600">{row.reviews}</span>
+                </div>
+                <div className="h-2.5 rounded-full bg-stone-100">
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${(row.reviews / reviewMax) * 100}%`, background: row.you ? "#e07a2f" : "#a8a29e" }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden h-72 w-full min-w-0 overflow-hidden md:block">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chart} layout="vertical" margin={{ left: 8 }}>
                 <XAxis type="number" tick={{ fontSize: 11 }} />
@@ -107,7 +124,7 @@ export default function Locality() {
             <p className="mt-1 text-xs text-stone-500">
               {row.source === "google_maps" ? "From the Google Maps snapshot supplied with this shop." : "Added by the shop."} {row.notes}
             </p>
-            <a className="mt-2 inline-block text-sm font-semibold text-chili" href={row.maps_search_url} target="_blank" rel="noreferrer">
+            <a className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-chili" href={row.maps_search_url} target="_blank" rel="noreferrer">
               Search on Maps
             </a>
           </Card>
@@ -168,7 +185,7 @@ function GapColumn({ title, items, cta = false }: { title: string; items: Demand
             <p className="text-xs text-stone-400">{item.margin_band} · benchmark, not a quote</p>
             {item.matched_menu_item && <p className="text-xs text-leaf">Matched to {item.matched_menu_item}</p>}
             {cta && (
-              <Link to={`/menu?suggest=${encodeURIComponent(item.item_name)}`} className="text-xs font-semibold text-chili">
+              <Link to={`/menu?suggest=${encodeURIComponent(item.item_name)}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-chili">
                 Add to menu
               </Link>
             )}
@@ -276,8 +293,8 @@ function PriceForm({ competitors, onAdded }: { competitors: Competitor[]; onAdde
         ))}
       </select>
       <input className={inputClass} placeholder="Item" value={form.item_name} onChange={(e) => setForm({ ...form, item_name: e.target.value })} required />
-      <input className={inputClass} placeholder="Their ₹" value={form.their_price} onChange={(e) => setForm({ ...form, their_price: e.target.value })} required />
-      <input className={inputClass} placeholder="Our ₹" value={form.our_price} onChange={(e) => setForm({ ...form, our_price: e.target.value })} />
+      <input className={inputClass} inputMode="decimal" placeholder="Their ₹" value={form.their_price} onChange={(e) => setForm({ ...form, their_price: e.target.value })} required />
+      <input className={inputClass} inputMode="decimal" placeholder="Our ₹" value={form.our_price} onChange={(e) => setForm({ ...form, our_price: e.target.value })} />
       <Button type="submit">Add price</Button>
       <div className="sm:col-span-5">
         <ErrorNote>{error}</ErrorNote>

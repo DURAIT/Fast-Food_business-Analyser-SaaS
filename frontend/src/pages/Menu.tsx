@@ -45,7 +45,7 @@ export default function MenuPage() {
   const items = menu.data?.items || [];
 
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeader
         eyebrow="Plate cost"
         title="Menu & margins"
@@ -131,7 +131,7 @@ function DishCard({
 
   return (
     <Card>
-      <button className="flex w-full items-start justify-between gap-3 text-left" onClick={onToggle}>
+      <button className="flex min-h-11 w-full items-start justify-between gap-3 text-left" onClick={onToggle}>
         <div>
           <h2 className="font-display text-2xl">{item.name}</h2>
           <p className="text-sm text-stone-500">
@@ -160,7 +160,7 @@ function DishCard({
         <div className="mt-4 space-y-3">
           <div className="flex flex-wrap items-end gap-2">
             <Field label="Selling price ₹">
-              <input className={inputClass} value={price} onChange={(e) => setPrice(e.target.value)} />
+              <input className={inputClass} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
             </Field>
             <Button tone="ink" onClick={savePrice}>
               Save price
@@ -170,7 +170,7 @@ function DishCard({
             const ingredient = ingredients.find((row) => row.id === Number(line.ingredient_id));
             const units = UNITS[ingredient?.unit || "kg"] || ["g", "kg", "ml", "litre", "piece", "cylinder"];
             return (
-              <div key={index} className="grid grid-cols-[1fr_100px_110px_auto] gap-2">
+              <div key={index} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_auto] sm:items-center">
                 <select
                   className={inputClass}
                   value={line.ingredient_id}
@@ -189,31 +189,37 @@ function DishCard({
                     </option>
                   ))}
                 </select>
-                <input
-                  className={inputClass}
-                  value={line.quantity}
-                  onChange={(event) => {
-                    const next = [...lines];
-                    next[index] = { ...line, quantity: event.target.value };
-                    setLines(next);
-                  }}
-                />
-                <select
-                  className={inputClass}
-                  value={line.unit}
-                  onChange={(event) => {
-                    const next = [...lines];
-                    next[index] = { ...line, unit: event.target.value };
-                    setLines(next);
-                  }}
-                >
-                  {units.map((unit) => (
-                    <option key={unit}>{unit}</option>
-                  ))}
-                </select>
-                <button className="text-xs font-semibold text-chili" onClick={() => setLines(lines.filter((_, i) => i !== index))}>
-                  Remove
-                </button>
+                <div className="grid grid-cols-[minmax(0,1fr)_6.5rem_auto] gap-2 sm:contents">
+                  <input
+                    className={inputClass}
+                    inputMode="decimal"
+                    value={line.quantity}
+                    onChange={(event) => {
+                      const next = [...lines];
+                      next[index] = { ...line, quantity: event.target.value };
+                      setLines(next);
+                    }}
+                  />
+                  <select
+                    className={inputClass}
+                    value={line.unit}
+                    onChange={(event) => {
+                      const next = [...lines];
+                      next[index] = { ...line, unit: event.target.value };
+                      setLines(next);
+                    }}
+                  >
+                    {units.map((unit) => (
+                      <option key={unit}>{unit}</option>
+                    ))}
+                  </select>
+                  <button
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-xs font-semibold text-chili"
+                    onClick={() => setLines(lines.filter((_, i) => i !== index))}
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -279,7 +285,7 @@ function WhatIfPanel({ items, ingredients }: { items: MenuItem[]; ingredients: I
         <label className="mt-4 block text-sm">
           <span className="font-medium">Chicken ₹/kg · now average {inr(chicken.avg_unit_cost)} · trying {inr(chickenValue)}</span>
           <input
-            className="mt-2 w-full accent-saffron"
+            className="mt-2 h-11 w-full accent-saffron"
             type="range"
             min={Math.max(0, Math.round(chicken.avg_unit_cost - 40))}
             max={Math.round(chicken.avg_unit_cost + 80)}
@@ -298,6 +304,7 @@ function WhatIfPanel({ items, ingredients }: { items: MenuItem[]; ingredients: I
             <Field key={item.id} label={`${item.name} ₹/${item.unit} (avg ${inr(item.avg_unit_cost)})`}>
               <input
                 className={inputClass}
+                inputMode="decimal"
                 value={costs[item.id] ?? ""}
                 placeholder={String(item.avg_unit_cost)}
                 onChange={(event) => setCosts({ ...costs, [item.id]: event.target.value })}
@@ -308,6 +315,7 @@ function WhatIfPanel({ items, ingredients }: { items: MenuItem[]; ingredients: I
           <Field key={item.id} label={`${item.name} selling price`}>
             <input
               className={inputClass}
+              inputMode="decimal"
               value={prices[item.id] ?? ""}
               placeholder={String(item.selling_price)}
               onChange={(event) => setPrices({ ...prices, [item.id]: event.target.value })}
@@ -315,7 +323,7 @@ function WhatIfPanel({ items, ingredients }: { items: MenuItem[]; ingredients: I
           </Field>
         ))}
       </div>
-      <Button className="mt-3" onClick={() => run()} disabled={busy}>
+      <Button className="mt-3 w-full sm:w-auto" onClick={() => run()} disabled={busy}>
         {busy ? "Calculating…" : "See the effect"}
       </Button>
       <ErrorNote>{error}</ErrorNote>
